@@ -806,7 +806,21 @@
   font-size: var(--text-lg);
 }
 
+/* Forms wrapping body + footer must shrink with the dialog, or the body cannot scroll */
+.modal-dialog > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.modal-body > * {
+  flex-shrink: 0;
+}
+
 .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 18px;
   overflow-y: auto;
   display: flex;
