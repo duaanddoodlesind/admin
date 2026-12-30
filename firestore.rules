@@ -1,0 +1,173 @@
+rules_version = '2';
+
+// Dua and Doodles — Shared Firestore Security Rules (Customer Website + Admin Panel)
+// Enforces the exact authorized admin Google account: duaanddoodles.ind@gmail.com
+// Never trusts any client-editable `role` or `isAdmin` field.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'duaanddoodles.ind@gmail.com';
+    }
+
+    // ---- Users & Saved Addresses ----
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && (!('role' in request.resource.data) || request.resource.data.role == 'customer')
+        && (!('isAdmin' in request.resource.data));
+      allow update: if (
+        isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && (!('role' in request.resource.data) || request.resource.data.role == resource.data.get('role', 'customer'))
+        && (!('isAdmin' in request.resource.data) || request.resource.data.isAdmin == resource.data.get('isAdmin', false))
+      ) || isAdmin();
+      allow delete: if false; // Preserve customer & order history integrity
+
+      match /addresses/{addressId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isOwner(uid);
+      }
+    }
+
+    // ---- Customer Carts ----
+    match /carts/{uid}/items/{itemId} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // ---- Customer Wishlists ----
+    match /wishlists/{uid}/items/{productId} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // ---- Public Catalog (Admin write only) ----
+    match /products/{productId} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+
+      match /variants/{variantId} {
+        allow read: if resource.data.active == true || isAdmin();
+        allow write: if isAdmin();
+      }
+    }
+
+    match /collections/{collectionId} {
+      allow read: if (resource.data.active != false && resource.data.published != false) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if (resource.data.active != false && resource.data.published != false) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /highlights/{highlightId} {
+      allow read: if (resource.data.active != false && resource.data.published != false) || isAdmin();
+      allow write: if isAdmin();
+
+      match /stories/{storyId} {
+        allow read: if resource.data.active != false || isAdmin();
+        allow write: if isAdmin();
+      }
+    }
+
+    // ---- Public Store Settings (Admin write only) ----
+    match /settings/public {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---- Orders (owner create as Pending only; owner/admin read; admin updates status/payment) ----
+    // Historical order item snapshots are immutable even to admin edits.
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.paymentStatus == 'pending_verification'
+        && request.resource.data.subtotal is number
+        && request.resource.data.subtotal > 0
+        && request.resource.data.shipping is number
+        && request.resource.data.shipping >= 0
+        && request.resource.data.total == request.resource.data.subtotal + request.resource.data.shipping
+        && request.resource.data.shipping == get(/databases/$(database)/documents/settings/public).data.get('shippingCharge', 100);
+
+      // Admin may update payment/fulfillment/email metadata, NEVER overwrite immutable snapshots
+      allow update: if isAdmin()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.subtotal == resource.data.subtotal
+        && request.resource.data.shipping == resource.data.shipping
+        && request.resource.data.total == resource.data.total
+        && request.resource.data.customerName == resource.data.customerName
+        && request.resource.data.email == resource.data.email;
+
+      allow delete: if false;
+
+      match /items/{itemId} {
+        allow read: if isAdmin() || (isSignedIn() && get(/databases/$(database)/documents/orders/$(orderId)).data.uid == request.auth.uid);
+        allow create: if isSignedIn()
+          && get(/databases/$(database)/documents/orders/$(orderId)).data.uid == request.auth.uid
+          && request.resource.data.productId is string
+          && request.resource.data.price is number
+          && request.resource.data.price >= 0
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity >= 1
+          && (
+            (
+              request.resource.data.variantId == null &&
+              request.resource.data.price == get(/databases/$(database)/documents/products/$(request.resource.data.productId)).data.price
+            ) || (
+              request.resource.data.variantId is string &&
+              request.resource.data.price == get(/databases/$(database)/documents/products/$(request.resource.data.productId)/variants/$(request.resource.data.variantId)).data.price
+            )
+          );
+        allow update, delete: if false; // Historical order item snapshots are strictly immutable
+      }
+    }
+
+    // ---- Reviews (approved public; customer creates pending for Delivered orders; admin moderates status only) ----
+    match /reviews/{reviewId} {
+      allow read: if resource.data.status == 'approved'
+        || resource.data.approved == true
+        || isAdmin()
+        || (isSignedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.approved == false
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.orderId is string
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.status == 'Delivered'
+        && (
+          !('photos' in request.resource.data)
+          || request.resource.data.photos.size() == 0
+          || (request.resource.data.photos.size() >= 2 && request.resource.data.photos.size() <= 5)
+        );
+
+      // Admin can only moderate status/approved metadata; never alter customer's rating or comment
+      allow update: if isAdmin()
+        && request.resource.data.rating == resource.data.rating
+        && request.resource.data.comment == resource.data.comment
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.productId == resource.data.productId;
+
+      allow delete: if isAdmin();
+    }
+  }
+}

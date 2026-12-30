@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Sign In — Dua and Doodles</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card" aria-labelledby="login-heading">
+      <img src="images/mascot.jpg" alt="Dua and Doodles" class="auth-logo" width="78" height="78">
+      <span class="auth-badge">Admin Panel</span>
+      <h1 id="login-heading" class="auth-brand">Dua and Doodles</h1>
+      <p class="text-sm muted">Sign in with the authorized administrator Google account to manage products, orders, reviews, and website settings.</p>
+
+      <div id="login-error" class="notice notice--danger text-xs" style="width:100%;text-align:left" hidden></div>
+
+      <button type="button" class="btn btn-primary btn-block" id="admin-google-btn">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="#fff" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5c-.2 1.2-.9 2.2-2 2.9v2.4h3.2c1.9-1.7 3.1-4.3 3.1-7.2z"/>
+          <path fill="#fceef2" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.4c-.9.6-2.1 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2H3v2.5C4.7 19.8 8.1 22 12 22z"/>
+          <path fill="#f7d6df" d="M6.3 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9V7.6H3C2.4 8.9 2 10.4 2 12s.4 3.1 1 4.4l3.3-2.5z"/>
+          <path fill="#fff" d="M12 5.9c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.1 2 4.7 4.2 3 7.6l3.3 2.5C7.1 7.7 9.3 5.9 12 5.9z"/>
+        </svg>
+        <span>Sign in with Google</span>
+      </button>
+
+      <p id="login-status" class="text-xs muted" hidden>Verifying…</p>
+      <p class="field-hint">Google Sign-In only. Authorized accounts are strictly enforced by Firestore Security Rules.</p>
+    </section>
+  </main>
+  <script type="module" src="js/pages/login.js"></script>
+</body>
+</html>
