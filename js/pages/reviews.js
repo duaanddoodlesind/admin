@@ -60,7 +60,7 @@ async function initReviews() {
 
     mount.innerHTML = `<div class="form-stack">${list
       .map((r) => {
-        const stars = Math.max(1, Math.min(5, Number(r.rating || 5)));
+        const rating = Math.max(1, Math.min(5, Number(r.rating || 5)));
         const photos = Array.isArray(r.photos) ? r.photos : [];
         const status = String(r.status || "pending").toLowerCase();
         return `<article class="card" style="display:grid;gap:10px;background:var(--bg-app)">
@@ -70,7 +70,7 @@ async function initReviews() {
               <div class="text-xs muted">Product: <strong>${esc(r.productName || r.productId || "—")}</strong>${r.variantName ? ` (${esc(r.variantName)})` : ""} · Order <span class="mono">${esc(String(r.orderId || "—").slice(0, 10))}</span></div>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
-              <span class="stars" aria-label="${stars} out of 5">${Array.from({ length: 5 }).map((_, i) => `<span style="color:${i < stars ? "#d68c45" : "#d9cbc4"}">${ICONS.star}</span>`).join("")}</span>
+              <span class="stars" aria-label="${rating} out of 5 hearts">${Array.from({ length: 5 }).map((_, i) => `<span style="color:${i < rating ? "#f4a6be" : "#efe3e7"}">${ICONS.heart}</span>`).join("")}</span>
               <span class="badge ${orderBadgeClass(status)}">${esc(status)}</span>
             </div>
           </div>

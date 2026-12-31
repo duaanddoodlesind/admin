@@ -1,6 +1,6 @@
 /**
  * Products list controller (`products.html`).
- * ZERO stock/inventory fields; 5 fixed categories only.
+ * ZERO stock/inventory fields; 6 fixed categories only.
  */
 import { CATEGORIES, CATEGORY_MAP } from "../config.js";
 import { db, collection, doc, getDocs, updateDoc, deleteDoc, serverTimestamp } from "../firebase.js";
@@ -28,7 +28,7 @@ async function initProducts() {
     <div class="page-header">
       <div>
         <h1>Products</h1>
-        <p>Manage published products, flags, and replacement variants across the 5 fixed categories.</p>
+        <p>Manage published products, flags, and replacement variants across the 6 fixed categories.</p>
       </div>
       <div class="page-header-actions">
         <a href="product-editor.html" class="btn btn-primary btn-sm">${ICONS.plus}<span>New Product</span></a>
@@ -42,7 +42,7 @@ async function initProducts() {
         </div>
         <div class="toolbar-select">
           <select id="p-cat" class="select" aria-label="Filter by category">
-            <option value="">All 5 categories</option>
+            <option value="">All 6 categories</option>
             ${CATEGORIES.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}
           </select>
         </div>

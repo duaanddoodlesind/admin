@@ -1,6 +1,6 @@
 /**
  * Product & Replacement Variant Editor (`product-editor.html`).
- * - Fixed 5 categories ONLY (cannot add/delete categories).
+ * - Fixed 6 categories ONLY (cannot add/delete categories).
  * - Maximum 5 product images.
  * - ZERO stock/inventory fields.
  * - Variants completely REPLACE base product price, images (1–5), short & full descriptions.
@@ -31,6 +31,7 @@ async function initProductEditor() {
     slug: "",
     category: CATEGORIES[0].id,
     price: "",
+    baseOptionLabel: "",
     shortDescription: "",
     fullDescription: "",
     images: [],
@@ -82,7 +83,7 @@ async function initProductEditor() {
               <input id="pe-slug" class="input" value="${esc(product.slug || "")}" placeholder="auto-generated-from-name">
             </div>
             <div class="field">
-              <label for="pe-cat">Category (fixed 5) <span class="req">*</span></label>
+              <label for="pe-cat">Category (fixed 6) <span class="req">*</span></label>
               <select id="pe-cat" class="select" required>
                 ${CATEGORIES.map((c) => `<option value="${esc(c.id)}" ${product.category === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
               </select>
@@ -97,6 +98,11 @@ async function initProductEditor() {
               <label for="pe-order">Display order</label>
               <input id="pe-order" class="input" type="number" step="1" value="${esc(product.sortOrder ?? 0)}">
             </div>
+          </div>
+          <div class="field">
+            <label for="pe-base-label">Base option label (optional)</label>
+            <input id="pe-base-label" class="input" maxlength="80" value="${esc(product.baseOptionLabel || "")}" placeholder="e.g. Muslimah Journal, All Four (defaults to Original)">
+            <span class="field-hint">Shown instead of "Original" when this product has variants. Uses the main product images above — no separate image upload needed.</span>
           </div>
           <div class="field">
             <label for="pe-short">Short description</label>
@@ -371,6 +377,7 @@ async function initProductEditor() {
       slug: slugify(slugIn.value || name),
       category: contentEl.querySelector("#pe-cat").value,
       price,
+      baseOptionLabel: contentEl.querySelector("#pe-base-label").value.trim(),
       shortDescription: contentEl.querySelector("#pe-short").value.trim(),
       fullDescription: contentEl.querySelector("#pe-full").value.trim(),
       description: contentEl.querySelector("#pe-full").value.trim(),

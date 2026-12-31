@@ -1,6 +1,6 @@
 /**
  * Dynamic Collections management controller (`collections.html`).
- * Separate from the 5 fixed primary categories.
+ * Separate from the 6 fixed primary categories.
  */
 import { db, collection, doc, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp } from "../firebase.js";
 import { esc, slugify, optimizeImageUrl, friendlyFirestoreError, showToast } from "../utils.js";
@@ -30,7 +30,7 @@ async function initCollections() {
     <div class="page-header">
       <div>
         <h1>Collections</h1>
-        <p>Create seasonal or special collections. Main 5 product categories remain fixed.</p>
+        <p>Create seasonal or special collections. Main 6 product categories remain fixed.</p>
       </div>
       <div class="page-header-actions">
         <button type="button" class="btn btn-primary btn-sm" id="add-col-btn">${ICONS.plus}<span>Create Collection</span></button>
